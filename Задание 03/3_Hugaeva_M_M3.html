@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Задание 3 - v-model</title>
+    <script src="vue.global.js"></script>
+</head>
+<body>
+    <div id="app" style="text-align: center; margin-top: 50px;">
+        <h2>Анализ треугольника</h2>
+        
+        <div>
+            Сторона A: <input type="number" v-model.number="a">
+            Сторона B: <input type="number" v-model.number="b">
+            Сторона C: <input type="number" v-model.number="c">
+        </div>
+        <br>
+        <!-- Выводим результат. Красный цвет через :style, если треугольник не существует -->
+        <p :style="{ color: isTriangleValid ? 'black' : 'red', fontWeight: 'bold' }">
+            {{ resultText }}
+        </p>
+    </div>
+
+    <script>
+        const { createApp, ref, computed } = Vue;
+        createApp({
+            setup() {
+                const a = ref(null);
+                const b = ref(null);
+                const c = ref(null);
+                
+                // Вычисляемое свойство для проверки существования и типа
+                const isTriangleValid = computed(() => {
+                    return (a.value + b.value > c.value) && 
+                           (a.value + c.value > b.value) && 
+                           (b.value + c.value > a.value) && 
+                           a.value > 0 && b.value > 0 && c.value > 0;
+                });
+
+                const resultText = computed(() => {
+                    if (a.value === null || b.value === null || c.value === null || !a.value || !b.value || !c.value) {
+                        return "Введите все три стороны";
+                    }
+                    if (!isTriangleValid.value) {
+                        return "Треугольник не существует";
+                    }
+                    
+                    const per = a.value + b.value + c.value;
+                    let type = "";
+                    
+                    if (a.value === b.value && b.value === c.value) {
+                        type = "Равносторонний";
+                    } else if (a.value === b.value || a.value === c.value || b.value === c.value) {
+                        type = "Равнобедренный";
+                    } else {
+                        type = "Разносторонний";
+                    }
+                    
+                    return `Тип: ${type}. Периметр: ${per}`;
+                });
+                
+                return { a, b, c, resultText, isTriangleValid };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
