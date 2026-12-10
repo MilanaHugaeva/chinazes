@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Сайт-визитка — Вариант 06</title>
+</head>
+<body bgcolor="#F0F8FF" text="#333333" link="#00AEEF" vlink="#0088CC" style="margin: 0; padding: 20px;">
+
+<center>
+    <table width="95%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF" style="box-shadow: 0px 4px 15px rgba(0,0,0,0.1); border-radius: 10px;">
+        
+        <!-- Верхняя цветная полоса -->
+        <tr>
+            <td colspan="5" bgcolor="#00AEEF" height="8" style="border-top-left-radius: 10px; border-top-right-radius: 10px;"></td>
+        </tr>
+
+        <!-- Строка 1. Header -->
+        <tr>
+            <td colspan="5" align="center" bgcolor="#00AEEF" style="padding: 15px 10px;">
+                <font color="#FFFFFF" size="6" face="Arial, sans-serif">
+                    <b>Примеров Пример Примерович</b>
+                </font>
+                <br>
+                <font color="#E0F7FA" size="3" face="Arial, sans-serif">
+                    Студент группы ПРИ-541 &middot; Веб-разработка 
+                </font>
+            </td>
+        </tr>
+
+        <!-- Строка 2. Description -->
+        <tr>
+            <td colspan="5" align="center" style="padding: 15px;">
+                <font size="3" face="Arial, sans-serif" color="#555555">
+                    Приветствую на моей странице! Я увлекаюсь созданием сайтов, 
+                    изучением формальных методов описания систем (сети Петри, BPMN, DFD) 
+                    и всегда открыт к новым интересным проектам.
+                </font>
+            </td>
+        </tr>
+
+        <!-- Строка 3. Header -->
+        <tr>
+            <td colspan="5" align="center">
+                <font color="#00AEEF" size="4" face="Arial, sans-serif">
+                    <b>УВЛЕЧЕНИЯ И КОНТАКТЫ</b>
+                </font>
+                <hr color="#E0F7FA" size="2" width="80%">
+            </td>
+        </tr>
+
+        <!-- Строка 4. Основной блок (3 колонки + SVG) -->
+        <tr valign="top">
+
+            <!-- Левая колонка: Увлечения -->
+            <td width="30%" align="center" bgcolor="#FAFAFA" style="border-right: 1px solid #EEEEEE; padding: 15px;">
+                <img src="hobby.jpg" alt="Мои увлечения" width="100%" style="max-width: 260px; border-radius: 8px;">
+                <br><br>
+                <!-- ИЗМЕНЕНО НАЗВАНИЕ ПО МАКЕТУ -->
+                <font size="3" face="Arial, sans-serif" color="#00AEEF"><b>Увлечения по приоритетам</b></font>
+                <br><br>
+                <table border="0" cellpadding="5" cellspacing="0" align="center">
+                    <tr>
+                        <td align="left">
+                            <font face="Arial, sans-serif" size="2">
+                                <ol id="hobbyList">
+                                    <li style="margin-bottom: 10px;">Программирование</li>
+                                    <li style="margin-bottom: 10px;">Шахматы</li>
+                                    <li style="margin-bottom: 10px;">Фотография</li>
+                                    <li style="margin-bottom: 10px;">Чтение книг</li>
+                                </ol>
+                            </font>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+
+            <!-- SVG слева -->
+            <td width="5%" align="center" valign="middle">
+                <img src="feather.svg" alt="Перо" width="40">
+            </td>
+
+            <!-- Центральная колонка: Кнопки и Список -->
+            <td width="30%" align="center" valign="middle">
+                <button type="button" style="background-color: #00AEEF; color: white; border: none; padding: 10px 25px; border-radius: 5px; cursor: pointer;">
+                    <font face="Arial, sans-serif" size="3">Связаться</font>
+                </button>
+                <br><br>
+                <font face="Arial, sans-serif" size="2" color="#555555">Выберите тему:</font>
+                <br><br>
+                <select id="topicSelect" name="topic" onchange="updateHobbies()" style="padding: 8px; border-radius: 5px; border: 1px solid #CCCCCC; width: 80%; font-family: Arial, sans-serif;">
+                    <!-- ДОБАВЛЕН ПУНКТ ДЛЯ СБРОСА НА ИСХОДНЫЕ -->
+                    <option value="default">Базовые (по умолчанию)</option>
+                    <option value="web">Веб-разработка</option>
+                    <option value="model">Моделирование процессов</option>
+                    <option value="coop">Сотрудничество</option>
+                </select>
+                <br><br>
+                <button type="button" style="background-color: #00AEEF; color: white; border: none; padding: 10px 25px; border-radius: 5px; cursor: pointer;">
+                    <font face="Arial, sans-serif" size="3">Отправить</font>
+                </button>
+            </td>
+
+            <!-- SVG справа -->
+            <td width="5%" align="center" valign="middle">
+                <img src="feather.svg" alt="Перо" width="40">
+            </td>
+
+            <!-- Правая колонка: Контакты -->
+            <td width="30%" align="center" bgcolor="#FAFAFA" style="border-left: 1px solid #EEEEEE; padding: 15px;">
+                <img src="contacts.jpg" alt="Контакты" width="100%" style="max-width: 260px; border-radius: 8px;">
+                <br><br>
+                <font size="3" face="Arial, sans-serif" color="#00AEEF"><b>Контакты</b></font>
+                <br><br>
+                <table border="0" cellpadding="4" cellspacing="0" align="center">
+                    <tr>
+                        <td align="left">
+                            <font face="Arial, sans-serif" size="2">
+                                Телефон: +7 (912) 345-67-89<br><br>
+                                E-mail:<br>
+                                <a href="mailto:primer@example.com" style="text-decoration: none;">primer@example.com</a><br><br>
+                                Соцсети:<br>
+                                <a href="https://vk.com" style="text-decoration: none;">vk.com/primer</a><br>
+                            </font>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+
+        </tr>
+
+        <!-- Строка 5. Header -->
+        <tr>
+            <td colspan="5" align="center">
+                <br>
+                <font color="#00AEEF" size="4" face="Arial, sans-serif">
+                    <b>ПЕРСОНАЛЬНЫЕ ДАННЫЕ</b>
+                </font>
+                <hr color="#E0F7FA" size="2" width="80%">
+            </td>
+        </tr>
+
+        <!-- Строка 6. Список персональных данных + Фото  -->
+        <tr valign="top">
+            <td colspan="3" style="padding: 10px 30px;">
+                <table border="0" cellpadding="8" cellspacing="0" width="100%">
+                    <tr>
+                        <td align="right" width="30%"><font face="Arial, sans-serif" size="3" color="#555555"><b>Дата рождения:</b></font></td>
+                        <td><font face="Arial, sans-serif" size="3">12.03.2004</font></td>
+                    </tr>
+                    <tr bgcolor="#FAFAFA">
+                        <td align="right"><font face="Arial, sans-serif" size="3" color="#555555"><b>Город:</b></font></td>
+                        <td><font face="Arial, sans-serif" size="3">Москва</font></td>
+                    </tr>
+                    <tr>
+                        <td align="right"><font face="Arial, sans-serif" size="3" color="#555555"><b>Гражданство:</b></font></td>
+                        <td><font face="Arial, sans-serif" size="3">РФ</font></td>
+                    </tr>
+                    <tr bgcolor="#FAFAFA">
+                        <td align="right"><font face="Arial, sans-serif" size="3" color="#555555"><b>Семейное положение:</b></font></td>
+                        <td><font face="Arial, sans-serif" size="3">не женат</font></td>
+                    </tr>
+                    <tr>
+                        <td align="right"><font face="Arial, sans-serif" size="3" color="#555555"><b>Образование:</b></font></td>
+                        <td><font face="Arial, sans-serif" size="3">высшее (в процессе)</font></td>
+                    </tr>
+                </table>
+            </td>
+
+            <!-- Фото -->
+            <td colspan="2" align="center" style="padding: 10px;">
+                <img src="photo.jpg" alt="Фотография" width="160" style="border-radius: 12px; border: 3px solid #E0F7FA;">
+            </td>
+        </tr>
+
+        <!-- Строка 7. Copyrights -->
+        <tr>
+            <td colspan="5" align="center" bgcolor="#00AEEF" style="border-bottom-left-radius: 10px; border-bottom-right-radius: 10px; padding: 15px;">
+                <font color="#FFFFFF" face="Arial, sans-serif" size="2">
+                    &copy; 2026 Примеров П. П. Все права защищены.
+                </font>
+            </td>
+        </tr>
+
+    </table>
+</center>
+
+<!-- ВСТРОЕННЫЙ JAVASCRIPT СЦЕНАРИЙ -->
+<script>
+    function updateHobbies() {
+        var selectedValue = document.getElementById("topicSelect").value;
+        var hobbyList = document.getElementById("hobbyList");
+        
+        // Добавлен массив с исходными (базовыми) увлечениями
+        var hobbiesDefault = [
+            "Программирование",
+            "Шахматы",
+            "Фотография",
+            "Чтение книг"
+        ];
+        
+        var hobbiesWeb = [
+            "HTML и CSS", 
+            "JavaScript", 
+            "Разработка интерфейсов", 
+            "Изучение фреймворков"
+        ];
+        
+        var hobbiesModel = [
+            "Сети Петри", 
+            "BPMN-диаграммы", 
+            "DFD-моделирование", 
+            "Системный анализ"
+        ];
+        
+        var hobbiesCoop = [
+            "Командная работа", 
+            "Управление проектами", 
+            "Публичные выступления", 
+            "Нетворкинг"
+        ];
+        
+        var newHobbies = [];
+        
+        // Логика выбора
+        if (selectedValue === "default") {
+            newHobbies = hobbiesDefault;
+        } else if (selectedValue === "web") {
+            newHobbies = hobbiesWeb;
+        } else if (selectedValue === "model") {
+            newHobbies = hobbiesModel;
+        } else if (selectedValue === "coop") {
+            newHobbies = hobbiesCoop;
+        }
+        
+        // Очищаем и заполняем
+        hobbyList.innerHTML = "";
+        for (var i = 0; i < newHobbies.length; i++) {
+            var li = document.createElement("li");
+            li.style.marginBottom = "10px";
+            li.textContent = newHobbies[i];
+            hobbyList.appendChild(li);
+        }
+    }
+</script>
+
+</body>
+</html>
