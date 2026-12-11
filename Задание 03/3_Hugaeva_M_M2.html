@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Задание 3 - v-on</title>
+    <script src="vue.global.js"></script>
+</head>
+<body>
+    <div id="app" style="text-align: center; margin-top: 50px;">
+        <h2>Прокрутите колесико мыши над блоком</h2>
+        
+        <!-- Блок с inline-стилями и событием прокрутки -->
+        <div 
+            @wheel.prevent="handleWheel"
+            :style="{ width: '300px', height: '300px', backgroundColor: '#e0f7fa', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '40px', fontWeight: 'bold', border: '2px solid #00AEEF', userSelect: 'none' }">
+            {{ count }}
+        </div>
+    </div>
+
+    <script>
+        const { createApp, ref } = Vue;
+        createApp({
+            setup() {
+                const count = ref(50); // Начинаем с 50, чтобы можно было крутить в обе стороны
+                
+                const handleWheel = (event) => {
+                    // Определяем направление прокрутки
+                    if (event.deltaY < 0) {
+                        // Прокрутка "от себя" (вверх)
+                        if (count.value < 100) count.value++;
+                    } else {
+                        // Прокрутка "к себе" (вниз)
+                        if (count.value > 0) count.value--;
+                    }
+                };
+                
+                return { count, handleWheel };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

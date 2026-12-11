@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Задание 3 - v-if</title>
+    <script src="vue.global.js"></script>
+</head>
+<body>
+    <div id="app" style="margin: 20px; font-family: Arial;">
+        <h2>Калькулятор доставки</h2>
+        
+        <div style="margin-bottom: 10px;">
+            <label>Вес посылки (кг): <input type="number" v-model.number="weight"></label>
+        </div>
+        <div style="margin-bottom: 10px;">
+            <label>Расстояние (км): <input type="number" v-model.number="distance"></label>
+        </div>
+        <div style="margin-bottom: 10px;">
+            <label>Тип доставки: 
+                <select v-model="deliveryType">
+                    <option value="standard">Стандарт</option>
+                    <option value="express">Экспресс</option>
+                    <option value="night">Ночной</option>
+                </select>
+            </label>
+        </div>
+
+        <!-- Условная отрисовка 1: Крупногабарит -->
+        <div v-if="weight > 20" style="color: red; font-weight: bold; margin-bottom: 10px;">
+            Внимание: Крупногабаритная посылка!
+        </div>
+
+        <!-- Условная отрисовка 2: Дополнительная страховка -->
+        <div v-if="distance > 500" style="margin-bottom: 10px; padding: 10px; background-color: #f0f8ff;">
+            <label>
+                <input type="checkbox" v-model="hasInsurance"> 
+                Дополнительная страховка (+500 руб.)
+            </label>
+        </div>
+
+        <!-- Условная отрисовка 3: Итоговая стоимость -->
+        <div v-if="weight > 0 && distance > 0" style="margin-top: 20px; border-top: 1px solid #ccc; padding-top: 10px;">
+            <h3>Итоговая стоимость: {{ finalPrice }} руб.</h3>
+        </div>
+
+    </div>
+
+    <script>
+        const { createApp, ref, computed } = Vue;
+        createApp({
+            setup() {
+                const weight = ref(0);
+                const distance = ref(0);
+                const deliveryType = ref('standard');
+                const hasInsurance = ref(false);
+
+                const finalPrice = computed(() => {
+                    let basePrice = 0;
+                    
+                    // Базовая стоимость в зависимости от типа
+                    if (deliveryType.value === 'standard') basePrice = 200 + (weight.value * 10) + (distance.value * 2);
+                    if (deliveryType.value === 'express') basePrice = 500 + (weight.value * 15) + (distance.value * 5);
+                    if (deliveryType.value === 'night') basePrice = 800 + (weight.value * 20) + (distance.value * 8);
+
+                    // Если вес больше 20, добавляем наценку
+                    if (weight.value > 20) basePrice += 300;
+
+                    // Если выбрана страховка, добавляем 500
+                    if (hasInsurance.value) basePrice += 500;
+
+                    return basePrice;
+                });
+
+                return { weight, distance, deliveryType, hasInsurance, finalPrice };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
