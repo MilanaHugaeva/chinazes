@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Витки ЖЦ: Взаимодействие ведомых экземпляров (Vue)</title>
+<style>
+  body { font: 16px Arial, sans-serif; margin: 24px; background: #f9f9f9; }
+  .header { border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 20px; }
+  .container { display: flex; flex-wrap: wrap; gap: 15px; }
+  .slave { background: #fff; border-left: 4px solid #21766f; padding: 15px; width: 250px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+  .slave-alt { background: #fff; border-left: 4px solid #d40000; padding: 15px; width: 250px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+  .log-box { max-height: 250px; overflow: auto; background: #333; color: #0f0; padding: 10px; font-family: monospace; margin-top: 20px; font-size: 13px; }
+  .log-box ul { margin: 0; padding-left: 20px; }
+  button { margin: 4px 0; display: block; width: 100%; padding: 6px; cursor: pointer; border: 1px solid #ccc; background: #eee; border-radius: 4px; }
+  button:hover { background: #ddd; }
+</style>
+</head>
+<body>
+<script src="./vue.js"></script>
+
+<div id="app">
+  <div class="header">
+    <h1>Взаимодействие ведомых экземпляров</h1>
+    <p>Всего ведомых: <b>{{ slaves.length }}</b></p>
+  </div>
+
+  <div class="container">
+    <!-- Перебираем массив ведомых через v-for -->
+    <slave-component 
+      v-for="slave in slaves" 
+      :key="slave.id" 
+      :slave-data="slave"
+      :all-slave-ids="slaves.map(s => s.id)"
+      @kill-slave="killSlave"
+      @create-slave="createSlave"
+    ></slave-component>
+  </div>
+
+  <div class="log-box">
+    <b>Журнал витков ЖЦ:</b>
+    <ul>
+      <li v-for="(line, i) in log" :key="i">{{ line }}</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Компонент Ведомого -->
+<script type="text/x-template" id="slave-template">
+  <div :class="slaveData.id % 2 === 0 ? 'slave' : 'slave-alt'">
+    <h3>Ведомый {{ slaveData.id }}</h3>
+    <p style="font-size:12px; color:#666;">Создан: {{ slaveData.born }}</p>
+    
+    <div v-if="otherSlaveIds.length > 0" style="border-top: 1px solid #eee; margin-top: 10px; padding-top: 10px;">
+      <p style="font-size: 13px; margin: 0 0 5px 0;"><b>Удалить другого:</b></p>
+      <button v-for="otherId in otherSlaveIds" 
+              :key="otherId"
+              @click="$emit('kill-slave', otherId)"
+              style="font-size: 12px;">
+        Удалить №{{ otherId }}
+      </button>
+    </div>
+    <p v-else style="font-size: 12px; color: #999;"><i>Других нет</i></p>
+    
+    <hr style="margin: 10px 0; border: 0; border-top: 1px solid #eee;">
+    <button @click="$emit('create-slave')" style="background:#e0f7fa; font-weight:bold;">+ Создать нового</button>
+  </div>
+</script>
+
+<script>
+// Регистрируем компонент
+Vue.component('slave-component', {
+  template: '#slave-template',
+  props: ['slaveData', 'allSlaveIds'],
+  computed: {
+    // Вычисляем список других ID (исключая свой собственный)
+    otherSlaveIds: function() {
+      var self = this;
+      return this.allSlaveIds.filter(function(id) {
+        return id !== self.slaveData.id;
+      });
+    }
+  },
+  mounted: function() {
+    // Виток mounted - оповещаем родителя
+    this.$emit('log-event', 'Ведомый ' + this.slaveData.id + ': mounted');
+  },
+  beforeDestroy: function() {
+    // Виток beforeDestroy - оповещаем родителя
+    this.$emit('log-event', 'Ведомый ' + this.slaveData.id + ': beforeDestroy');
+  }
+});
+
+// Главный экземпляр Vue
+new Vue({
+  el: '#app',
+  data: {
+    slaves: [], // Массив объектов-ведомых
+    log: [],
+    counter: 0
+  },
+  created: function() {
+    // Виток created - создаем первого ведомого при старте
+    this.createSlave();
+    this.addLog('Главный экземпляр: created');
+  },
+  methods: {
+    addLog: function(text) {
+      var time = new Date().toLocaleTimeString();
+      this.log.push(time + ' — ' + text);
+      // Прокрутка вниз (через Vue, без querySelector)
+      var self = this;
+      this.$nextTick(function() {
+        var box = self.$el.querySelector('.log-box');
+        if(box) box.scrollTop = box.scrollHeight;
+      });
+    },
+    createSlave: function() {
+      this.counter++;
+      var newSlave = {
+        id: this.counter,
+        born: new Date().toLocaleTimeString()
+      };
+      this.slaves.push(newSlave);
+      this.addLog('Создан Ведомый ' + newSlave.id);
+    },
+    killSlave: function(targetId) {
+      this.addLog('Запрос на удаление Ведомого ' + targetId);
+      // Находим индекс в массиве
+      var index = this.slaves.findIndex(function(s) { return s.id === targetId; });
+      if (index !== -1) {
+        // Удаляем из массива. Vue автоматически вызовет $destroy и уберет DOM!
+        this.slaves.splice(index, 1); 
+        this.addLog('Ведомый ' + targetId + ' удален');
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>

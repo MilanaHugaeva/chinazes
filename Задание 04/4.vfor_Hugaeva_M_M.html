@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Координатная ось в SVG (v-for)</title>
+<style>
+  body { font: 16px Arial, sans-serif; margin: 24px; }
+  svg { background: #ffffff; border: 1px solid #333; }
+  .axis { stroke: #000000; stroke-width: 2; }
+  .tick { stroke: #1a5fb4; stroke-width: 2; }
+  label { display: block; margin: 10px 0; }
+  [v-cloak] { display: none; }
+</style>
+</head>
+<body>
+<script src="./vue.js"></script>
+
+<main id="app" v-cloak>
+  <h1>Координатная ось 960 &times; 540</h1>
+  <svg width="960" height="540" viewBox="0 0 960 540" role="img" aria-label="Координатная ось с засечками">
+    <!-- Ось отстоит от левой и правой рамок svg на 20 пикселей -->
+    <line x1="20" y1="270" x2="940" y2="270" class="axis"></line>
+    
+    <!-- Стрелка фиксированного размера: длина 18 px, полуширина 6 px -->
+    <line x1="940" y1="270" x2="922" y2="264" class="axis"></line>
+    <line x1="940" y1="270" x2="922" y2="276" class="axis"></line>
+    
+    <!-- Засечки: шаг и высота управляются оператором -->
+    <line v-for="t in ticks" v-bind:key="t.i"
+          v-bind:x1="t.x" v-bind:y1="270 - tickH / 2"
+          v-bind:x2="t.x" v-bind:y2="270 + tickH / 2" class="tick"></line>
+  </svg>
+  
+  <label>Шаг делений: {{ step }} px
+    <input type="range" min="10" max="120" step="5" v-model.number="step">
+  </label>
+  <label>Высота делений: {{ tickH }} px
+    <input type="range" min="10" max="40" step="2" v-model.number="tickH">
+  </label>
+</main>
+
+<script>
+new Vue({
+  el: '#app',
+  data: { step: 40, tickH: 20 },
+  computed: {
+    ticks: function () {
+      var arr = [];
+      var startX = 20;     // Левый отступ
+      var endX = 920;      // Ограничитель, чтобы не налезать на стрелку
+      
+      var distance = endX - startX;
+      var n = Math.floor(distance / this.step);
+      
+      for (var i = 0; i <= n; i++) {
+        arr.push({ i: i, x: startX + i * this.step });
+      }
+      return arr;
+    }
+  }
+});
+</script>
+</body>
+</html>

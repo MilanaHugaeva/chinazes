@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Светофор с очередью запросов пешеходов</title>
+<style>
+  body { font: 16px Arial, sans-serif; margin: 24px; }
+  .lamp { width: 64px; height: 64px; border-radius: 50%; border: 2px solid #333;
+          background: #555; display: inline-block; margin-right: 8px; }
+  .red.on { background: #d40000; box-shadow: 0 0 12px #d40000; }
+  .yellow.on { background: #e6a800; box-shadow: 0 0 12px #e6a800; }
+  .green.on { background: #0f8a0f; box-shadow: 0 0 12px #0f8a0f; }
+  .green.blink { background: #0f8a0f; animation: blink 0.5s steps(2, start) infinite; }
+  @keyframes blink { 50% { background: #555; } }
+  .ped.on { background: #0f8a0f; }
+  .ped { width: 48px; height: 48px; }
+  .big { font-size: 20px; font-weight: bold; }
+  .log { max-height: 210px; overflow: auto; }
+  [v-cloak] { display: none; }
+</style>
+</head>
+<body>
+<script src="./vue.js"></script>
+
+<main id="app" v-cloak>
+  <h1>Светофор с очередью запросов пешеходов</h1>
+  <div>
+    <span class="lamp red" v-bind:class="{ on: phase === 'red' || phase === 'pedRed' }"></span>
+    <span class="lamp yellow" v-bind:class="{ on: phase === 'yellow' }"></span>
+    <span class="lamp green" v-bind:class="{ on: phase === 'green', blink: phase === 'greenBlink' }"></span>
+    <span>для автомобилей</span>
+  </div>
+  <p class="big">{{ phaseText(phase) }} — осталось {{ phaseLeft }} с</p>
+  <div>
+    <span class="lamp ped" v-bind:class="{ on: phase === 'pedRed' }"></span>
+    Пешеходам: {{ pedestrianText }}
+  </div>
+  <p>
+    <button v-on:click="request">Пешеход</button>
+  </p>
+  <p v-show="pending">Запрос в очереди — будет обслужен после минимальной длительности зелёного (5 с).</p>
+  <p>Обслужено запросов: <b>{{ served }}</b></p>
+  <section>
+    <h2>Журнал фаз</h2>
+    <ol v-bind:start="Math.max(1, log.length - 9)">
+      <li v-for="(line, i) in log.slice(-10)" v-bind:key="i">{{ line }}</li>
+    </ol>
+  </section>
+</main>
+
+<script>
+new Vue({
+  el: '#app',
+  data: {
+    phase: 'red',        // текущая фаза: red, green, greenBlink, pedRed, yellow
+    phaseLeft: 0,        // остаток времени текущей фазы, с
+    pending: false,      // запрос пешехода в очереди
+    served: 0,           // счетчик обслуженных запросов
+    greenSec: 10,        // ФИКСИРОВАННАЯ длительность зелёного, с (>= 5)
+    greenElapsed: 0,     // сколько секунд уже длится текущий зеленый
+    log: []
+  },
+  created: function () { this.timer = null; },
+  watch: {
+    phase: {
+      immediate: true,
+      handler: function (name) {
+        var self = this;
+        if (this.timer) { clearInterval(this.timer); }
+        this.phaseLeft = this.duration(name);
+        if (name === 'green') { this.greenElapsed = 0; }
+        this.log.push(new Date().toLocaleTimeString() + ' — фаза «' + this.phaseText(name) + '», ' + this.duration(name) + ' с');
+        this.timer = setInterval(function () { self.tick(); }, 1000);
+      }
+    }
+  },
+  beforeDestroy: function () { if (this.timer) { clearInterval(this.timer); } },
+  computed: {
+    pedestrianText: function () {
+      return this.phase === 'pedRed' ? 'идти можно (8 с)' : 'ждать';
+    }
+  },
+  methods: {
+    duration: function (name) {
+      if (name === 'red') return 5;
+      if (name === 'yellow') return 2;
+      if (name === 'greenBlink') return 3;
+      if (name === 'pedRed') return 8;
+      return this.greenSec; // зеленый: фиксированные 10 с
+    },
+    phaseText: function (name) {
+      return {
+        red: 'КРАСНЫЙ — автомобилям стоять',
+        green: 'ЗЕЛЕНЫЙ — путь свободен',
+        greenBlink: 'ЗЕЛЕНЫЙ МИГАЕТ — готовится перекрытие',
+        pedRed: 'КРАСНЫЙ ДЛЯ АВТОМОБИЛЕЙ — идет пешеход',
+        yellow: 'ЖЕЛТЫЙ — приготовиться'
+      }[name];
+    },
+    nextPhase: function (name) {
+      if (name === 'red') return 'green';
+      if (name === 'green') return 'yellow';
+      if (name === 'greenBlink') return 'pedRed';
+      if (name === 'pedRed') return 'red';
+      return 'red'; // yellow -> red
+    },
+    request: function () {
+      if (this.pending || this.phase === 'greenBlink' || this.phase === 'pedRed') {
+        this.log.push(new Date().toLocaleTimeString() + ' — запрос отклонен: ' +
+          (this.pending ? 'уже в очереди' : 'обслуживается сейчас'));
+        return;
+      }
+      this.pending = true;
+      this.log.push(new Date().toLocaleTimeString() + ' — запрос пешехода поставлен в очередь');
+    },
+    tick: function () {
+      if (this.phase === 'green') {
+        this.greenElapsed++;
+        if (this.pending && this.greenElapsed >= 5) {
+          this.pending = false;
+          this.served++;
+          this.log.push(new Date().toLocaleTimeString() + ' — минимальный зеленый отработан, запрос № ' + this.served + ' принят');
+          this.phase = 'greenBlink';
+          return;
+        }
+      }
+      this.phaseLeft--;
+      if (this.phaseLeft <= 0) { this.phase = this.nextPhase(this.phase); }
+    }
+  }
+});
+</script>
+</body>
+</html>
